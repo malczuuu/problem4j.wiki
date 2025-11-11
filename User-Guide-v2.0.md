@@ -37,7 +37,7 @@ Add library as dependency to Maven or Gradle. See the actual versions on [Maven 
 with repository in your dependency manager. **Java 17** or higher is required to use this library.
 
 Version `problem4j-spring-v2.x` applies to **Spring Boot 4**. For integration with **Spring Boot 3** see documentation
-[User Guide v1.0](https://github.com/malczuuu/problem4j-spring/wiki/User-Guide-v1.0).
+[User Guide v1.0](./User-Guide-v1.0).
 
 **Note:** To limit the number of transitive dependencies, you need to include Spring Boot explicitly in your project.
 
