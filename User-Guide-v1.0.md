@@ -14,8 +14,9 @@
   - [Occurrences of `TypeMismatchException`](#occurrences-of-typemismatchexception)
   - [Occurrences of `ErrorResponseException`](#occurrences-of-errorresponseexception)
   - [General HTTP Stuff](#general-http-stuff)
-- [Experimental Features](#experimental-features)
+- [Additional Features](#additional-features)
   - [Overriding Problem Fields](#overriding-problem-fields)
+  - [Resolver Caching](#resolver-caching)
 - [Configuration](#configuration)
 - [FAQ](#faq)
 - [Problem4J Links](#problem4j-links)
@@ -31,9 +32,9 @@ For more details and usage examples, see the [Features](#features) chapter.
 Add library as dependency to Maven or Gradle. See the actual versions on [Maven Central][maven-central]. Add it along
 with repository in your dependency manager. **Java 17** or higher is required to use this library.
 
-The idea for `problem4j-spring-v1.x` is to be backwards compatible down to Spring Boot `3.0.x`, although it was tested
-mostly on versions between `3.2.x` and `3.5.x`. Integration with **Spring Boot 4** (once its released) will most likely
-be released as `problem4j-spring-v2.x`, and maintained on separate branches if `v1.x` won't be compatible.
+Version `problem4j-spring-v1.x` is backwards compatible down to **Spring Boot `3.0.x`**, although it was tested mostly on
+versions between `3.2.x` and `3.5.x`. Integration with **Spring Boot 4** is released as `problem4j-spring-v2.x`. See
+[User Guide v2.0](https://github.com/malczuuu/problem4j-spring/wiki/User-Guide-v2.0).
 
 **Note:** To limit the number of transitive dependencies, you need to include Spring Boot explicitly in your project.
 
@@ -120,9 +121,9 @@ declaratively map exception fields to a `Problem`.
 To extract values from target exception, it's possible to use placeholders for interpolation.
 
 - `{message}` - the exact `getMessage()` result from your exception,
-- `{context.traceId}` - the `context.getTraceId()` result for tracking error response with the actual request. The `context` is
-  something that is build in `@RestControllerAdvice`s and it contains processing metadata. Currently only `traceId` is
-  supported,
+- `{context.traceId}` - the `context.getTraceId()` result for tracking error response with the actual request. The 
+- `context` is something that is build in `@RestControllerAdvice`s and it contains processing metadata. Currently only 
+- `traceId` is supported,
 - `{fieldName}` - any field name declared in exceptions and its superclasses (scanned from current class to its most
   outer one).
 
@@ -528,31 +529,32 @@ Example:
    }
    ```
 
-## Experimental Features
+## Additional Features
 
-Problem4J includes a set of **experimental features** designed to explore advanced integration scenarios and enable more
+Problem4J includes a set of **additional features** designed to explore advanced integration scenarios and enable more
 flexible error response customization. These features are stable enough for practical use but may evolve in future
 releases as their design matures and community feedback is incorporated.
 
 All experimental features are **opt-in** - they are disabled by default and must be explicitly configured. Use them when
 your deployment requires fine-grained control over how `Problem` responses are post-processed or formatted.
 
+**Note that these features are marked as experimental not because they are not working but because it's not certain that
+these features were necessary at all.**
+
 ### Overriding Problem Fields
 
-Problem4J provides an **experimental post-processing mechanism** that allows modifying certain fields of a `Problem` object
-after it has been constructed. This feature makes it possible to generate environment-dependent or runtime-resolved URIs
-for fields such as `"type"` and `"instance"`, without embedding such logic into exception classes or resolvers.
+Problem4J provides an **experimental post-processing mechanism** that allows modifying certain fields of a `Problem`
+object after it has been constructed. This feature makes it possible to generate environment-dependent or 
+runtime-resolved URIs for fields such as `"type"` and `"instance"`, without embedding such logic into exception classes
+or resolvers.
 
 Currently, the following fields can be overridden:
 
 - `type` - the logical category of the problem
 - `instance` - an identifier of a specific occurrence, often a URI or trace reference
 
-These overrides are applied by a **global post-processor** using templates defined in configuration properties.
-
-#### Placeholders
-
-Templates may include placeholders that are dynamically replaced at runtime.
+These overrides are applied by a **global post-processor** using templates defined in configuration properties. 
+Templates for overriding problem fields may include placeholders that are dynamically replaced at runtime.
 
 Available placeholders include:
 
@@ -576,19 +578,22 @@ General post-processing rules:
 
 These rules ensure that field transformation is safe and predictable while allowing flexible runtime substitution.
 
-#### Example
+Available configuration properties:
 
-If your configuration includes:
+- [`problem4j.type-override`](#problem4jtype-override)
+- [`problem4j.instance-override`](#problem4jinstance-override)
+
+**Example:**
 
 ```properties
 problem4j.type-override=https://errors.example.com/{problem.type}
 problem4j.instance-override=/errors/{context.traceId}
 ```
 
-and a request produces a problem with:
+If a response produces a `Problem` with:
 
-- `type=problems/validation`
-- `traceId=WQ1tbs12rtSD`
+- `"type": "problems/validation"` (original value)
+- `context.traceId=WQ1tbs12rtSD`
 
 the resulting response will contain:
 
@@ -596,6 +601,35 @@ the resulting response will contain:
 - `"instance": "/errors/WQ1tbs12rtSD"`
 
 This allows uniform and resolvable links for problem reports across environments.
+
+### Resolver Caching
+
+Resolving an exception involves finding the correct `ProblemResolver` by walking through the exception’s inheritance
+hierarchy - since resolvers can be defined generically for base exception types. This lookup process can involve
+reflection and multiple comparisons, which may introduce overhead when performed frequently (e.g., in high-throughput
+applications).
+
+To improve performance, the resolver lookup results can be cached. Once an exception type has been resolved, the
+corresponding resolver is stored in a cache, allowing subsequent resolutions of the same type to be served instantly
+without re-evaluating the inheritance chain. Caching uses **LRU (least recently used)** eviction once the limit is
+exceeded, according to configuration.
+
+Available configuration properties:
+
+- [`problem4j.resolver-caching.enabled`](#problem4jresolver-cachingenabled)
+- [`problem4j.resolver-caching.max-cache-size`](#problem4jresolver-cachingmax-cache-size)
+
+**Example:**
+
+```properties
+problem4j.resolver-caching.enabled=true
+problem4j.resolver-caching.max-cache-size=256
+```
+
+Notes:
+
+- If you rarely introduce new resolver types, a small cache (64-256) is usually enough.
+- Leave disabled if startup / reflection cost is negligible or resolver set is highly dynamic.
 
 ## Configuration
 
@@ -637,23 +671,15 @@ Enables caching of resolved `ProblemResolver` instances to avoid repeated reflec
 (disabled). When disabled, every resolution performs a fresh lookup. Enable if you have many repeated resolutions of a
 stable set of exception / resolver types.
 
+See [Resolver Caching](#resolver-caching) chapter for more info.
+
 ### `problem4j.resolver-caching.max-cache-size`
 
 Maximum number of resolver entries stored when caching is enabled. Defaults to `128`. Uses LRU (least recently used)
 eviction once the limit is exceeded. Values `<= 0` mean the cache is unbounded (no eviction) - use cautiously if many
 distinct resolver types may appear.
 
-Example:
-
-```properties
-problem4j.resolver-caching.enabled=true
-problem4j.resolver-caching.max-cache-size=256
-```
-
-Notes:
-
-- If you rarely introduce new resolver types, a small cache (64-256) is usually enough.
-- Leave disabled if startup / reflection cost is negligible or resolver set is highly dynamic.
+See [Resolver Caching](#resolver-caching) chapter for more info.
 
 ## FAQ
 
@@ -698,10 +724,6 @@ See `org.springframework.boot.autoconfigure.web.SpringWebProperties` class to de
 
 [problem4j-spring]: https://github.com/malczuuu/problem4j-spring
 
-[problem4j-spring-webflux-readme]: problem4j-spring-webflux/README.md
-
-[problem4j-spring-webmvc-readme]: problem4j-spring-webmvc/README.md
-
 [problem4j-jackson]: https://github.com/malczuuu/problem4j-jackson
 
 [rfc7807]: https://datatracker.ietf.org/doc/html/rfc7807
@@ -710,11 +732,11 @@ See `org.springframework.boot.autoconfigure.web.SpringWebProperties` class to de
 
 [problem4j-core]: https://github.com/malczuuu/problem4j-core
 
-[ProblemResolver]: https://github.com/malczuuu/problem4j-spring/blob/v1.0.0/problem4j-spring-web/src/main/java/io/github/malczuuu/problem4j/spring/web/resolver/ProblemResolver.java
+[ProblemResolver]: https://github.com/malczuuu/problem4j-spring/blob/v1.0.1/problem4j-spring-web/src/main/java/io/github/malczuuu/problem4j/spring/web/resolver/ProblemResolver.java
 
-[ProblemResolverConfiguration]: https://github.com/malczuuu/problem4j-spring/blob/v1.0.0/problem4j-spring-web/src/main/java/io/github/malczuuu/problem4j/spring/web/resolver/ProblemResolverConfiguration.java
+[ProblemResolverConfiguration]: https://github.com/malczuuu/problem4j-spring/blob/v1.0.1/problem4j-spring-web/src/main/java/io/github/malczuuu/problem4j/spring/web/resolver/ProblemResolverConfiguration.java
 
-[MethodValidationProblemResolver]: https://github.com/malczuuu/problem4j-spring/blob/v1.0.0/problem4j-spring-web/src/main/java/io/github/malczuuu/problem4j/spring/web/resolver/MethodValidationProblemResolver.java
+[MethodValidationProblemResolver]: https://github.com/malczuuu/problem4j-spring/blob/v1.0.1/problem4j-spring-web/src/main/java/io/github/malczuuu/problem4j/spring/web/resolver/MethodValidationProblemResolver.java
 
 [method-validation-exceptions]: https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html#validation-beanvalidation-spring-method-exceptions
 
