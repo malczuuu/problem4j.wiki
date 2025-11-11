@@ -34,7 +34,7 @@ with repository in your dependency manager. **Java 17** or higher is required to
 
 Version `problem4j-spring-v1.x` is backwards compatible down to **Spring Boot `3.0.x`**, although it was tested mostly on
 versions between `3.2.x` and `3.5.x`. Integration with **Spring Boot 4** is released as `problem4j-spring-v2.x`. See
-[User Guide v2.0](https://github.com/malczuuu/problem4j-spring/wiki/User-Guide-v2.0).
+[User Guide v2.0](./User-Guide-v2.0).
 
 **Note:** To limit the number of transitive dependencies, you need to include Spring Boot explicitly in your project.
 
