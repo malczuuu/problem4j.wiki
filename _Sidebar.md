@@ -1,3 +1,3 @@
 - [Home](./Home)
-- [User Guide 1.0](./User-Guide-v1.0)
-- [User Guide 2.0](./User-Guide-v2.0) (work in progress)
+- [User Guide 1.x](./User-Guide-v1.x)
+- [User Guide 2.x](./User-Guide-v2.x) (work in progress)
