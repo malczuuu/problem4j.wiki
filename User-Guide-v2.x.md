@@ -1,6 +1,5 @@
-> **Note** that features for `problem4j-spring-v2.x` are mostly the same as for `v1.x`, but inserts for backwards
-> compatibility down to **Spring Boot `3.0.x`** were stripped from this document as version `v2.x` treat **Spring Boot
-> `4.0.0`** as its baseline.
+> **Note** that features for `problem4j-spring-v2.x` are mostly the same as for `v1.x`, but backwards compatibility
+> notes were removed.
 
 ## Table of Contents
 
