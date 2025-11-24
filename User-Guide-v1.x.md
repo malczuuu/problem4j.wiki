@@ -46,12 +46,12 @@ documentation [User Guide v2.x](./User-Guide-v2.x).
        <dependency>
            <groupId>io.github.malczuuu.problem4j</groupId>
            <artifactId>problem4j-spring-webflux</artifactId>
-           <version>1.0.1</version>
+           <version>1.1.2</version>
        </dependency>
        <dependency>
            <groupId>io.github.malczuuu.problem4j</groupId>
            <artifactId>problem4j-spring-webmvc</artifactId>
-           <version>1.0.1</version>
+           <version>1.1.2</version>
        </dependency>
    </dependencies>
    ```
@@ -59,8 +59,8 @@ documentation [User Guide v2.x](./User-Guide-v2.x).
    ```groovy
    dependencies {
        // pick the one for your project
-       implementation("io.github.malczuuu.problem4j:problem4j-spring-webflux:1.0.1")
-       implementation("io.github.malczuuu.problem4j:problem4j-spring-webmvc:1.0.1")
+       implementation("io.github.malczuuu.problem4j:problem4j-spring-webflux:1.1.2")
+       implementation("io.github.malczuuu.problem4j:problem4j-spring-webmvc:1.1.2")
    }
    ```
 
