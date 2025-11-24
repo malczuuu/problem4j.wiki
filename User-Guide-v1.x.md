@@ -660,7 +660,7 @@ Notes:
 
 ### Simple Tracing
 
-For providing a unique identifier, for support in resolving `instance` field, library includes a provider of `traceId`.
+For providing a unique identifier, for helping to resolve `instance` field, library includes a provider of `traceId`.
 That `traceId` is generated, or retrieved from HTTP header and is available in `context.traceId` (during interpolation)
 or as `@RequestAttribute(ContextSupport.TRACE_ID)`. See `ProblemContextWebFluxFilter` or `ProblemContextMvcFilter` for
 actual implementations. **Note** that these can be extended and replaced, as all `@Bean`-s provided by this library are
