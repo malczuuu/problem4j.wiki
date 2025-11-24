@@ -17,6 +17,7 @@
 - [Additional Features](#additional-features)
   - [Overriding Problem Fields](#overriding-problem-fields)
   - [Resolver Caching](#resolver-caching)
+  - [Simple Tracing](#simple-tracing)
 - [Configuration](#configuration)
 - [FAQ](#faq)
 - [Problem4J Links](#problem4j-links)
@@ -32,9 +33,9 @@ For more details and usage examples, see the [Features](#features) chapter.
 Add library as dependency to Maven or Gradle. See the actual versions on [Maven Central][maven-central]. Add it along
 with repository in your dependency manager. **Java 17** or higher is required to use this library.
 
-Version `problem4j-spring-v1.x` is backwards compatible down to **Spring Boot `3.0.x`**, although it was tested mostly on
-versions between `3.2.x` and `3.5.x`. Integration with **Spring Boot 4** is released as `problem4j-spring-v2.x`. See
-[User Guide v2.0](./User-Guide-v2.0).
+Version `problem4j-spring-v1.x` is backwards compatible down to **Spring Boot `3.0.x`**, although it was tested mostly
+on versions between `3.2.x` and `3.5.x`. Integration with **Spring Boot 4** is released as `problem4j-spring-v2.x`. See
+documentation [User Guide v2.x](./User-Guide-v2.x).
 
 **Note:** To limit the number of transitive dependencies, you need to include Spring Boot explicitly in your project.
 
@@ -604,6 +605,10 @@ This allows uniform and resolvable links for problem reports across environments
 
 ### Resolver Caching
 
+| Feature Status | Info                                                                      |
+|----------------|---------------------------------------------------------------------------|
+| **INCUBATING** | internal implementation might change, but public API should stay the same |
+
 Resolving an exception involves finding the correct `ProblemResolver` by walking through the exception’s inheritance
 hierarchy - since resolvers can be defined generically for base exception types. This lookup process can involve
 reflection and multiple comparisons, which may introduce overhead when performed frequently (e.g., in high-throughput
@@ -623,12 +628,14 @@ exceeded, according to configuration.
   <tbody>
     <tr>
       <td>
-        The caching mechanism in <code>CachingProblemResolverStore</code> uses a naive <code>LinkedHashMap</code> 
+        <p>The caching mechanism in <code>CachingProblemResolverStore</code> uses a naive <code>LinkedHashMap</code> 
         wrapped with <code>synchronized</code> for simplicity and to avoid external dependencies. This is intentionally
         minimal and may not perform well in high-concurrency scenarios. For advanced workloads, consider supplying your
         own <code>ProblemResolverStore</code> implementation (or extending <code>HashMapProblemResolverStore</code>),
         backed by a proper caching provider and declaring it as <code>@Component</code> (all <code>@Bean</code>-s
-        provided by this library are marked with <code>@ConditionalOnMissingBean</code>).
+        provided by this library are marked with <code>@ConditionalOnMissingBean</code>).</p>
+        <p>Base caching implementation might still be changed some day as it is considered an <b>incubating feature</b>
+        at the moment.</p>
       </td>
     </tr>
   </tbody>
@@ -650,6 +657,19 @@ Notes:
 
 - If you rarely introduce new resolver types, a small cache (64-256) is usually enough.
 - Leave disabled if startup / reflection cost is negligible or resolver set is highly dynamic.
+
+### Simple Tracing
+
+For providing a unique identifier, for support in resolving `instance` field, library includes a provider of `traceId`.
+That `traceId` is generated, or retrieved from HTTP header and is available in `context.traceId` (during interpolation)
+or as `@RequestAttribute(ContextSupport.TRACE_ID)`. See `ProblemContextWebFluxFilter` or `ProblemContextMvcFilter` for
+actual implementations. **Note** that these can be extended and replaced, as all `@Bean`-s provided by this library are
+marked with `@ConditionalOnMissingBean`.
+
+Available configuration properties:
+
+- [`problem4j.tracing-header-name`](#problem4jtracing-header-name) (if not provided, `traceId` is generated instead of
+  retrieving it from header)
 
 ## Configuration
 
