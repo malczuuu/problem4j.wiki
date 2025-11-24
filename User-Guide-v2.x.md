@@ -602,6 +602,26 @@ Available configuration properties:
 - [`problem4j.resolver-caching.enabled`](#problem4jresolver-cachingenabled)
 - [`problem4j.resolver-caching.max-cache-size`](#problem4jresolver-cachingmax-cache-size)
 
+<table>
+  <thead>
+    <tr>
+      <th>Warning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        The caching mechanism in <code>CachingProblemResolverStore</code> uses a naive <code>LinkedHashMap</code> 
+        wrapped with <code>synchronized</code> for simplicity and to avoid external dependencies. This is intentionally
+        minimal and may not perform well in high-concurrency scenarios. For advanced workloads, consider supplying your
+        own <code>ProblemResolverStore</code> implementation (or extending <code>HashMapProblemResolverStore</code>),
+        backed by a proper caching provider and declaring it as <code>@Component</code> (all <code>@Bean</code>-s
+        provided by this library are marked with <code>@ConditionalOnMissingBean</code>).
+      </td>
+    </tr>
+  </tbody>
+</table>
+
 **Example:**
 
 ```properties
