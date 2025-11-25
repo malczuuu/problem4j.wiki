@@ -48,12 +48,12 @@ Version `problem4j-spring-v2.x` applies to **Spring Boot 4**. For integration wi
        <dependency>
            <groupId>io.github.malczuuu.problem4j</groupId>
            <artifactId>problem4j-spring-webflux</artifactId>
-           <version>2.0.0</version>
+           <version>2.0.1</version>
        </dependency>
        <dependency>
            <groupId>io.github.malczuuu.problem4j</groupId>
            <artifactId>problem4j-spring-webmvc</artifactId>
-           <version>2.0.0</version>
+           <version>2.0.1</version>
        </dependency>
    </dependencies>
    ```
@@ -61,8 +61,8 @@ Version `problem4j-spring-v2.x` applies to **Spring Boot 4**. For integration wi
    ```groovy
    dependencies {
        // pick the one for your project
-       implementation("io.github.malczuuu.problem4j:problem4j-spring-webflux:2.0.0")
-       implementation("io.github.malczuuu.problem4j:problem4j-spring-webmvc:2.0.0")
+       implementation("io.github.malczuuu.problem4j:problem4j-spring-webflux:2.0.1")
+       implementation("io.github.malczuuu.problem4j:problem4j-spring-webmvc:2.0.1")
    }
    ```
 
