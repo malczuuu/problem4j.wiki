@@ -5,22 +5,22 @@
 
 - [Usage](#usage)
 - [Features](#features)
-  - [Returning response bodies from custom exceptions](#returning-response-bodies-from-custom-exceptions)
-      - [Extending `ProblemException`](#extending-problemexception)
-      - [Annotating `@ProblemMapping`](#annotating-problemmapping)
-      - [Implementing `ProblemResolver`](#implementing-problemresolver)
-      - [Custom `@RestControllerAdvice` implementation](#custom-restcontrolleradvice)
-      - [Spring's build-in `@ResponseStatus` annotation](#springs-build-in-responsestatus-annotation)
-      - [Using `problem4j-core`](#using-problem4j-core)
-  - [Inspectors for built-in advices](#inspectors-for-built-in-advices)
-  - [Validation](#validation)
-  - [Occurrences of `TypeMismatchException`](#occurrences-of-typemismatchexception)
-  - [Occurrences of `ErrorResponseException`](#occurrences-of-errorresponseexception)
-  - [General HTTP Stuff](#general-http-stuff)
+    - [Returning response bodies from custom exceptions](#returning-response-bodies-from-custom-exceptions)
+        - [Extending `ProblemException`](#extending-problemexception)
+        - [Annotating `@ProblemMapping`](#annotating-problemmapping)
+        - [Implementing `ProblemResolver`](#implementing-problemresolver)
+        - [Custom `@RestControllerAdvice` implementation](#custom-restcontrolleradvice)
+        - [Spring's build-in `@ResponseStatus` annotation](#springs-build-in-responsestatus-annotation)
+        - [Using `problem4j-core`](#using-problem4j-core)
+    - [Inspectors for built-in advices](#inspectors-for-built-in-advices)
+    - [Validation](#validation)
+    - [Occurrences of `TypeMismatchException`](#occurrences-of-typemismatchexception)
+    - [Occurrences of `ErrorResponseException`](#occurrences-of-errorresponseexception)
+    - [General HTTP Stuff](#general-http-stuff)
 - [Additional Features](#additional-features)
-  - [Overriding Problem Fields](#overriding-problem-fields)
-  - [Resolver Caching](#resolver-caching)
-  - [Simple Tracing](#simple-tracing)
+    - [Overriding Problem Fields](#overriding-problem-fields)
+    - [Resolver Caching](#resolver-caching)
+    - [Simple Tracing](#simple-tracing)
 - [Configuration](#configuration)
 - [FAQ](#faq)
 - [Problem4J Links](#problem4j-links)
@@ -124,8 +124,8 @@ declaratively map exception fields to a `Problem`.
 To extract values from target exception, it's possible to use placeholders for interpolation.
 
 - `{message}` - the exact `getMessage()` result from your exception,
-- `{context.traceId}` - the `context.getTraceId()` result for tracking error response with the actual request. The 
-- `context` is something that is build in `@RestControllerAdvice`s and it contains processing metadata. Currently only 
+- `{context.traceId}` - the `context.getTraceId()` result for tracking error response with the actual request. The
+- `context` is something that is build in `@RestControllerAdvice`s and it contains processing metadata. Currently only
 - `traceId` is supported,
 - `{fieldName}` - any field name declared in exceptions and its superclasses (scanned from current class to its most
   outer one).
@@ -239,7 +239,7 @@ If you want your advice to override the ones provided by this library, use a sma
 | `Exception` (fallback for all other exceptions) | `Ordered.LOWEST_PRECEDENCE`      |
 
 While implementing custom `@ControllerAdvice`, don't forget of calling `ProblemPostProcessor` manually, before returning
-`Problem` object. 
+`Problem` object.
 
 ```java
 @Order(Ordered.LOWEST_PRECEDENCE - 20)
@@ -527,7 +527,7 @@ these features were necessary at all.**
 ### Overriding Problem Fields
 
 Problem4J provides an **experimental post-processing mechanism** that allows modifying certain fields of a `Problem`
-object after it has been constructed. This feature makes it possible to generate environment-dependent or 
+object after it has been constructed. This feature makes it possible to generate environment-dependent or
 runtime-resolved URIs for fields such as `"type"` and `"instance"`, without embedding such logic into exception classes
 or resolvers.
 
@@ -536,7 +536,7 @@ Currently, the following fields can be overridden:
 - `type` - the logical category of the problem
 - `instance` - an identifier of a specific occurrence, often a URI or trace reference
 
-These overrides are applied by a **global post-processor** using templates defined in configuration properties. 
+These overrides are applied by a **global post-processor** using templates defined in configuration properties.
 Templates for overriding problem fields may include placeholders that are dynamically replaced at runtime.
 
 Available placeholders include:
@@ -606,27 +606,11 @@ Available configuration properties:
 - [`problem4j.resolver-caching.enabled`](#problem4jresolver-cachingenabled)
 - [`problem4j.resolver-caching.max-cache-size`](#problem4jresolver-cachingmax-cache-size)
 
-<table>
-  <thead>
-    <tr>
-      <th>Warning</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <p>The caching mechanism in <code>CachingProblemResolverStore</code> uses a naive <code>LinkedHashMap</code> 
-        wrapped with <code>synchronized</code> for simplicity and to avoid external dependencies. This is intentionally
-        minimal and may not perform well in high-concurrency scenarios. For advanced workloads, consider supplying your
-        own <code>ProblemResolverStore</code> implementation (or extending <code>HashMapProblemResolverStore</code>),
-        backed by a proper caching provider and declaring it as <code>@Component</code> (all <code>@Bean</code>-s
-        provided by this library are marked with <code>@ConditionalOnMissingBean</code>).</p>
-        <p>Base caching implementation might still be changed some day as it is considered an <b>incubating feature</b>
-        at the moment.</p>
-      </td>
-    </tr>
-  </tbody>
-</table>
+The caching mechanism in `CachingProblemResolverStore` uses a `LinkedHashMap` wrapped with `synchronized` if eviction is
+enabled (`max-cache-size > 0`) or `ConcurrentHashMap` (`max-cache-size <= 0`) to avoid external dependencies. This is
+intentionally minimalistic and users can override it by supplying your own `ProblemResolverStore`implementation (or
+extending `AbstractProblemResolverStore`), backed by a proper caching provider and declaring it as `@Component` (all
+`@Bean`-s provided by this library are `@ConditionalOnMissingBean`).
 
 **Example:**
 
@@ -637,6 +621,8 @@ problem4j.resolver-caching.max-cache-size=256
 
 Notes:
 
+- As number of exceptions types do not increase at runtime, keeping default `max-cache-size = -1` (unbounded) is usually
+  fine.
 - If you rarely introduce new resolver types, a small cache (64-256) is usually enough.
 - Leave disabled if startup / reflection cost is negligible or resolver set is highly dynamic.
 
@@ -697,9 +683,8 @@ See [Resolver Caching](#resolver-caching) chapter for more info.
 
 ### `problem4j.resolver-caching.max-cache-size`
 
-Maximum number of resolver entries stored when caching is enabled. Defaults to `128`. Uses LRU (least recently used)
-eviction once the limit is exceeded. Values `<= 0` mean the cache is unbounded (no eviction) - use cautiously if many
-distinct resolver types may appear.
+Maximum number of resolver entries stored when caching is enabled. Defaults to `-1` (unbounded). Uses LRU (least
+recently used) eviction once the limit is exceeded. Values `<= 0` mean the cache is unbounded (no eviction).
 
 See [Resolver Caching](#resolver-caching) chapter for more info.
 
@@ -732,7 +717,6 @@ See `org.springframework.boot.autoconfigure.web.SpringWebProperties` class to de
 - [`problem4j-jackson`][problem4j-jackson] - Jackson module for serializing and deserializing `Problem` objects.
 - [`problem4j-spring`][problem4j-spring] - Spring modules extending `ResponseEntityExceptionHandler` for handling
   exceptions and returning `Problem` responses.
-
 
 [maven-central]: https://central.sonatype.com/namespace/io.github.malczuuu.problem4j
 
