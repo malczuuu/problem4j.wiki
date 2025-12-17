@@ -46,12 +46,12 @@ documentation [User Guide v2.x](./User-Guide-v2.x).
        <dependency>
            <groupId>io.github.malczuuu.problem4j</groupId>
            <artifactId>problem4j-spring-webflux</artifactId>
-           <version>1.1.6</version>
+           <version>1.1.7</version>
        </dependency>
        <dependency>
            <groupId>io.github.malczuuu.problem4j</groupId>
            <artifactId>problem4j-spring-webmvc</artifactId>
-           <version>1.1.6</version>
+           <version>1.1.7</version>
        </dependency>
    </dependencies>
    ```
@@ -59,8 +59,8 @@ documentation [User Guide v2.x](./User-Guide-v2.x).
    ```groovy
    dependencies {
        // pick the one for your project
-       implementation("io.github.malczuuu.problem4j:problem4j-spring-webflux:1.1.6")
-       implementation("io.github.malczuuu.problem4j:problem4j-spring-webmvc:1.1.6")
+       implementation("io.github.malczuuu.problem4j:problem4j-spring-webflux:1.1.7")
+       implementation("io.github.malczuuu.problem4j:problem4j-spring-webmvc:1.1.7")
    }
    ```
 
@@ -437,25 +437,28 @@ same goes for `@PathVariable`, `@RequestHeader`, `@CookieValue` etc.).
 [`MethodValidationProblemResolver`][MethodValidationProblemResolver] contains implementation of retrieving configured
 values from parameter annotations.
 
-For Spring Boot versions lower than `3.5`, the above-mentioned property is not available and one must configure it
-programmatically. Consider checking up `org.springframework.boot.autoconfigure.validation.ValidationAutoConfiguration`
-and [Method Validation Exceptions][method-validation-exceptions] chapter of Spring Framework documentation.
-
-Example on how to enable it directly is below.
-
-```java
-@Configuration
-public class ApplicationConfiguration {
-  @Bean
-  public MethodValidationPostProcessor methodValidationPostProcessor() {
-    MethodValidationPostProcessor processor = new MethodValidationPostProcessor();
-    processor.setAdaptConstraintViolations(true);
-    return processor;
-  }
-}
-```
+> For Spring Boot versions lower than `3.5`, the above-mentioned property is not available and one must configure it
+> programmatically. Consider checking up `org.springframework.boot.autoconfigure.validation.ValidationAutoConfiguration`
+> and [Method Validation Exceptions][method-validation-exceptions] chapter of Spring Framework documentation.
+>
+> ```java
+> @Configuration
+> public class ExampleConfiguration {
+>   @Bean
+>   public MethodValidationPostProcessor methodValidationPostProcessor() {
+>     MethodValidationPostProcessor processor = new MethodValidationPostProcessor();
+>     processor.setAdaptConstraintViolations(true);
+>     return processor;
+>   }
+> }
+> ```
 
 Method `setAdaptConstraintViolations` is available since Spring Framework `6.1` (therefore since Spring Boot `3.2`).
+
+---
+
+Similarly, for `@ModelAttribute` method arguments (object that groups query or form params), violation field names are
+resolved from `@BindParam` annotation if present on canonical constructor parameters.
 
 ### Occurrences of `TypeMismatchException`
 
