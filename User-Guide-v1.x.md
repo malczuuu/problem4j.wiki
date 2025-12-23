@@ -44,14 +44,14 @@ documentation [User Guide v2.x](./User-Guide-v2.x).
    <dependencies>
        <!-- pick the one for your project -->
        <dependency>
-           <groupId>io.github.malczuuu.problem4j</groupId>
+           <groupId>io.github.problem4j</groupId>
            <artifactId>problem4j-spring-webflux</artifactId>
-           <version>1.1.7</version>
+           <version>1.2.0-RC1</version>
        </dependency>
        <dependency>
-           <groupId>io.github.malczuuu.problem4j</groupId>
+           <groupId>io.github.problem4j</groupId>
            <artifactId>problem4j-spring-webmvc</artifactId>
-           <version>1.1.7</version>
+           <version>1.2.0-RC1</version>
        </dependency>
    </dependencies>
    ```
@@ -59,8 +59,8 @@ documentation [User Guide v2.x](./User-Guide-v2.x).
    ```groovy
    dependencies {
        // pick the one for your project
-       implementation("io.github.malczuuu.problem4j:problem4j-spring-webflux:1.1.7")
-       implementation("io.github.malczuuu.problem4j:problem4j-spring-webmvc:1.1.7")
+       implementation("io.github.problem4j:problem4j-spring-webflux:1.2.0-RC1")
+       implementation("io.github.problem4j:problem4j-spring-webmvc:1.2.0-RC1")
    }
    ```
 
@@ -745,25 +745,23 @@ See `org.springframework.boot.autoconfigure.web.SpringWebProperties` class to de
 - [`problem4j-spring`][problem4j-spring] - Spring modules extending `ResponseEntityExceptionHandler` for handling
   exceptions and returning `Problem` responses.
 
-[maven-central]: https://central.sonatype.com/namespace/io.github.malczuuu.problem4j
+[maven-central]: https://central.sonatype.com/namespace/io.github.problem4j
 
-[problem4j-core]: https://github.com/malczuuu/problem4j-core
+[problem4j-core]: https://github.com/problem4j/problem4j-core
 
-[problem4j-spring]: https://github.com/malczuuu/problem4j-spring
+[problem4j-spring]: https://github.com/problem4j/problem4j-spring
 
-[problem4j-jackson]: https://github.com/malczuuu/problem4j-jackson
+[problem4j-jackson]: https://github.com/problem4j/problem4j-jackson
 
 [rfc7807]: https://datatracker.ietf.org/doc/html/rfc7807
 
 [rfc9110-15.5.4]: https://datatracker.ietf.org/doc/html/rfc9110#section-15.5.14
 
-[problem4j-core]: https://github.com/malczuuu/problem4j-core
+[ProblemResolver]: https://github.com/problem4j/problem4j-spring/blob/v1.2.0-RC1/problem4j-spring-web/src/main/java/io/github/problem4j/spring/web/resolver/ProblemResolver.java
 
-[ProblemResolver]: https://github.com/malczuuu/problem4j-spring/blob/v1.0.1/problem4j-spring-web/src/main/java/io/github/malczuuu/problem4j/spring/web/resolver/ProblemResolver.java
+[ProblemResolverConfiguration]: https://github.com/probem4j/problem4j-spring/blob/v1.2.0-RC1/problem4j-spring-web/src/main/java/io/github/problem4j/spring/web/resolver/ProblemResolverConfiguration.java
 
-[ProblemResolverConfiguration]: https://github.com/malczuuu/problem4j-spring/blob/v1.0.1/problem4j-spring-web/src/main/java/io/github/malczuuu/problem4j/spring/web/resolver/ProblemResolverConfiguration.java
-
-[MethodValidationProblemResolver]: https://github.com/malczuuu/problem4j-spring/blob/v1.0.1/problem4j-spring-web/src/main/java/io/github/malczuuu/problem4j/spring/web/resolver/MethodValidationProblemResolver.java
+[MethodValidationProblemResolver]: https://github.com/problem4j/problem4j-spring/blob/v1.2.0-RC1/problem4j-spring-web/src/main/java/io/github/problem4j/spring/web/resolver/MethodValidationProblemResolver.java
 
 [method-validation-exceptions]: https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html#validation-beanvalidation-spring-method-exceptions
 
