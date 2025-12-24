@@ -46,12 +46,12 @@ documentation [User Guide v2.x](./User-Guide-v2.x).
        <dependency>
            <groupId>io.github.problem4j</groupId>
            <artifactId>problem4j-spring-webflux</artifactId>
-           <version>1.2.0-RC1</version>
+           <version>1.2.0</version>
        </dependency>
        <dependency>
            <groupId>io.github.problem4j</groupId>
            <artifactId>problem4j-spring-webmvc</artifactId>
-           <version>1.2.0-RC1</version>
+           <version>1.2.0</version>
        </dependency>
    </dependencies>
    ```
@@ -59,8 +59,8 @@ documentation [User Guide v2.x](./User-Guide-v2.x).
    ```groovy
    dependencies {
        // pick the one for your project
-       implementation("io.github.problem4j:problem4j-spring-webflux:1.2.0-RC1")
-       implementation("io.github.problem4j:problem4j-spring-webmvc:1.2.0-RC1")
+       implementation("io.github.problem4j:problem4j-spring-webflux:1.2.0")
+       implementation("io.github.problem4j:problem4j-spring-webmvc:1.2.0")
    }
    ```
 
@@ -329,16 +329,16 @@ is self-explanatory.
 ### Inspectors for built-in advices
 
 You can observe how exceptions are translated into `Problem` responses by implementing and registering (depending on
-your framework) either `AdviceWebFluxInspector` or `AdviceMvcInspector`.
+your framework) either `AdviceWebFluxInspector` or `AdviceWebMvcInspector`.
 
 The primary goal of these inspectors is to let developers customize logging in their preferred style, but you can also
 use them for other purposes such as metrics collection, auditing, or debugging.
 
 ```java
 @Component
-public class LoggingInspector implements AdviceMvcInspector {
+public class LoggingInspector implements AdviceWebMvcInspector {
 
-  private static final Logger log = LoggerFactory.getLogger(AdviceMvcLogger.class);
+  private static final Logger log = LoggerFactory.getLogger(LoggingInspector.class);
 
   @Override
   public void inspect(
@@ -651,9 +651,9 @@ Notes:
 
 For providing a unique identifier, for helping to resolve `instance` field, library includes a provider of `traceId`.
 That `traceId` is generated, or retrieved from HTTP header and is available in `context.traceId` (during interpolation)
-or as `@RequestAttribute(ContextSupport.TRACE_ID)`. See `ProblemContextWebFluxFilter` or `ProblemContextMvcFilter` for
-actual implementations. **Note** that these can be extended and replaced, as all `@Bean`-s provided by this library are
-marked with `@ConditionalOnMissingBean`.
+or as `@RequestAttribute(ContextSupport.TRACE_ID)`. See `ProblemContextWebFluxFilter` or `ProblemContextWebMvcFilter`
+for actual implementations. **Note** that these can be extended and replaced, as all `@Bean`-s provided by this library
+are marked with `@ConditionalOnMissingBean`.
 
 Available configuration properties:
 
@@ -757,11 +757,11 @@ See `org.springframework.boot.autoconfigure.web.SpringWebProperties` class to de
 
 [rfc9110-15.5.4]: https://datatracker.ietf.org/doc/html/rfc9110#section-15.5.14
 
-[ProblemResolver]: https://github.com/problem4j/problem4j-spring/blob/v1.2.0-RC1/problem4j-spring-web/src/main/java/io/github/problem4j/spring/web/resolver/ProblemResolver.java
+[ProblemResolver]: https://github.com/problem4j/problem4j-spring/blob/v1.2.0/problem4j-spring-web/src/main/java/io/github/problem4j/spring/web/resolver/ProblemResolver.java
 
-[ProblemResolverConfiguration]: https://github.com/probem4j/problem4j-spring/blob/v1.2.0-RC1/problem4j-spring-web/src/main/java/io/github/problem4j/spring/web/resolver/ProblemResolverConfiguration.java
+[ProblemResolverConfiguration]: https://github.com/problem4j/problem4j-spring/blob/v1.2.0/problem4j-spring-web/src/main/java/io/github/problem4j/spring/web/autoconfigure/ProblemResolverConfiguration.java
 
-[MethodValidationProblemResolver]: https://github.com/problem4j/problem4j-spring/blob/v1.2.0-RC1/problem4j-spring-web/src/main/java/io/github/problem4j/spring/web/resolver/MethodValidationProblemResolver.java
+[MethodValidationProblemResolver]: https://github.com/problem4j/problem4j-spring/blob/v1.2.0/problem4j-spring-web/src/main/java/io/github/problem4j/spring/web/resolver/MethodValidationProblemResolver.java
 
 [method-validation-exceptions]: https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html#validation-beanvalidation-spring-method-exceptions
 
