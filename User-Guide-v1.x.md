@@ -1,3 +1,6 @@
+**Since versions `1.2.0` and `2.1.0`, documentation was moved to [GitHub Pages](https://problem4j.github.io). Wiki pages
+won't be kept up to date since now.**
+
 ## Table of Contents
 
 - [Usage](#usage)
@@ -651,9 +654,9 @@ Notes:
 
 For providing a unique identifier, for helping to resolve `instance` field, library includes a provider of `traceId`.
 That `traceId` is generated, or retrieved from HTTP header and is available in `context.traceId` (during interpolation)
-or as `@RequestAttribute(ContextSupport.TRACE_ID)`. See `ProblemContextWebFluxFilter` or `ProblemContextWebMvcFilter`
-for actual implementations. **Note** that these can be extended and replaced, as all `@Bean`-s provided by this library
-are marked with `@ConditionalOnMissingBean`.
+or as `@RequestAttribute(AttributeSupport.TRACE_ID_ATTRIBUTE)`. See `ProblemContextWebFluxFilter` or
+`ProblemContextWebMvcFilter` for actual implementations. **Note** that these can be extended and replaced, as all
+`@Bean`-s provided by this library are marked with `@ConditionalOnMissingBean`.
 
 Available configuration properties:
 
